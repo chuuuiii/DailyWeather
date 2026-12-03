@@ -43,7 +43,7 @@ Today's tasks
 1. **Credentials in n8n:** a weather API key, Google Sheets OAuth2, a Telegram bot (create it with @BotFather and get your chat ID), and Gmail OAuth2 if you want email.
 2. **Google Sheet:** a tab named `Tasks` with the columns `task`, `due`, and `done`. Store `due` as plain text in `YYYY-MM-DD` format.
 3. **Settings to change:** your city, the send time, and the channel (Telegram, email, or both).
-4. **Import:** in n8n choose **Workflows → ⋯ → Import from file** and select `workflow.json`, then select your own credentials on each node.
+4. **Import:** in n8n choose **Workflows → ⋯ → Import from file** and select `Daily Weather.json`, then select your own credentials on each node.
 
 ## Test and activate
 
