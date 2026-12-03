@@ -4,7 +4,7 @@ An n8n workflow that sends a short morning message with today's weather and your
 
 > **Status:** working project, built to practice schedules, API calls, and message formatting in n8n.
 
-![Workflow canvas](docs/workflow.png)
+![Workflow canvas](docs/DailyWeather.png)
 
 ## What it does
 
