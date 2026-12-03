@@ -28,19 +28,6 @@ Today's tasks
 • Update the weekly report
 • Gym at 6 PM
 ```
-
-## How it works
-
-```mermaid
-flowchart LR
-  A["Schedule Trigger<br/>every morning"] --> B["Get weather"]
-  A --> C["Get tasks<br/>Google Sheets"]
-  D --> E["Code<br/>build the message"]
-  E --> F{"Channel"}
-  F --> G["Telegram"]
-  F --> H["Gmail"]
-```
-
 ## Nodes used
 
 | Node | Purpose |
@@ -48,7 +35,6 @@ flowchart LR
 | Schedule Trigger | Runs every morning (set the timezone to your own) |
 | Weather (OpenWeatherMap or HTTP Request) | Gets today's forecast for your city |
 | Google Sheets | Reads the tasks that are due today and not done |
-| Merge | Combines the weather and the tasks into one item |
 | Code | Formats the message text |
 | Telegram and Gmail | Deliver the digest |
 
