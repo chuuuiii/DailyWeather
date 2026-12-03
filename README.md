@@ -35,8 +35,6 @@ Today's tasks
 flowchart LR
   A["Schedule Trigger<br/>every morning"] --> B["Get weather"]
   A --> C["Get tasks<br/>Google Sheets"]
-  B --> D["Merge"]
-  C --> D
   D --> E["Code<br/>build the message"]
   E --> F{"Channel"}
   F --> G["Telegram"]
