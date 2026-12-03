@@ -1,0 +1,201 @@
+{
+  "name": "Daily Weather",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "id": "cdbf1b14-a85d-40b4-a7c2-0fff98071b8d",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=7.025&longitude=124.592&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1",
+        "options": {}
+      },
+      "id": "29e5d396-a25f-4e59-bd88-b89b28e07d60",
+      "name": "Get Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MKADzXs_7r_Jfm3E-P4756wpTcTYWgqL86MnSw01RG8",
+          "mode": "list",
+          "cachedResultName": "Daily Weather and Task Digest",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MKADzXs_7r_Jfm3E-P4756wpTcTYWgqL86MnSw01RG8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tasks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MKADzXs_7r_Jfm3E-P4756wpTcTYWgqL86MnSw01RG8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "efd5de6b-a47b-40f9-8dc0-0763937a850d",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        -144
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0vzhwB2F5HSosdS2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const w = $('Get Weather').first().json.daily;\n\n// Get current hour\nconst hour = $now.hour;\n\n// Set greeting based on time\nlet greeting;\n\nif (hour >= 5 && hour < 12) {\n  greeting = 'Good morning';\n} else if (hour >= 12 && hour < 18) {\n  greeting = 'Good afternoon';\n} else {\n  greeting = 'Good evening';\n}\n\nconst tasks = $input.all()\n  .filter(i => i.json.Task)\n  .map(i => `• ${i.json.Task}`)\n  .join('\\n') || 'No tasks today 🎉';\n\nconst message =\n`${greeting}! 👋\n\n🌡 Today: ${w.temperature_2m_min[0]}°C to ${w.temperature_2m_max[0]}°C\n🌧 Rain chance: ${w.precipitation_probability_max[0]}%\n\n📝 Your tasks:\n${tasks}`;\n\nreturn [{ json: { message } }];"
+      },
+      "id": "9b385671-a619-4582-bb57-c1fe353bf38f",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "5388137189",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "55f44f5e-d1f7-42d5-8d1e-a3f85fd04e6e",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        992,
+        -208
+      ],
+      "webhookId": "2886055b-0e7e-4c1d-a593-1e8a60a7c5e0",
+      "credentials": {
+        "telegramApi": {
+          "id": "dTdkLpXOlsp87eWx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "rdethicaldeveloper@gmail.com",
+        "subject": "Your Morning Digest",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "68ca2ba4-0431-4ac7-84a7-6a5682fdd6a5",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        0
+      ],
+      "webhookId": "9e2442d5-3f1f-4acf-a345-fb29fa825176",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3cbOLY9UdWXIBJqf",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weather": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Taipei"
+  },
+  "versionId": "e301ebb3-3d89-4219-b55f-f547a25045d0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "738ce3ea7c01274a09c2a62f2008d61230d7836f9d5f753112808a1059c8f9ea"
+  },
+  "nodeGroups": [],
+  "id": "By5of8uttllMTAwJ",
+  "tags": []
+}
